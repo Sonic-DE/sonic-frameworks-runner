@@ -24,6 +24,11 @@ target_sources(KF6Runner PRIVATE
     dbusrunner.cpp
     dbusrunner_p.h
     dbusutils_p.h
+    ipcrunner.cpp
+    ipcrunner_p.h
+    ipcrunnerprotocol_p.h
+    ipcrunnerservice.cpp
+    ipcrunnerservice.h
     querymatch.cpp
     querymatch.h
     runnercontext.cpp
@@ -73,6 +78,8 @@ target_link_libraries(KF6Runner
         KF6::I18n
         KF6::ItemModels
         KF6::WindowSystem
+        Sonic::Ipc
+        Sonic::Logging
 )
 ecm_generate_headers(KRunner_CamelCase_HEADERS
   HEADER_NAMES
@@ -83,6 +90,7 @@ ecm_generate_headers(KRunner_CamelCase_HEADERS
     RunnerSyntax
     QueryMatch
     AbstractRunnerTest
+    IpcRunnerService
 
     PREFIX KRunner
     REQUIRED_HEADERS KRunner_HEADERS
