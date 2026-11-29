@@ -57,6 +57,8 @@ find_package(KF6CoreAddons ${KF_DEP_VERSION} REQUIRED)
 find_package(KF6I18n ${KF_DEP_VERSION} REQUIRED)
 find_package(KF6ItemModels ${KF_DEP_VERSION})
 find_package(KF6WindowSystem ${KF_DEP_VERSION} REQUIRED)
+find_package(SonicIpc ${KF_DEP_VERSION} CONFIG REQUIRED)
+find_package(SonicLogging ${KF_DEP_VERSION} CONFIG REQUIRED)
 
 # Subdirectories
 add_subdirectory(src)
