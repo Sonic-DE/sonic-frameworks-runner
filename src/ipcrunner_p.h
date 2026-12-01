@@ -30,6 +30,8 @@ private:
 
     const QString m_service;
     const bool m_hasUniqueResults;
+    // X-Sonic-Runner-Debounce-Ms: how long typing must pause before a query is sent.
+    const int m_debounceMs;
     KRunner::Actions m_actions;
     bool m_actionsRequested = false;
     bool m_matchWasCalled = false;

@@ -14,6 +14,11 @@
 #include <Sonic/Ipc/Service>
 #include <Sonic/Logging/Logging>
 
+#include <QDeadlineTimer>
+#include <QThread>
+
+#include <algorithm>
+
 SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.runner")
 
 namespace KRunner {
@@ -29,6 +34,7 @@ IpcRunner::IpcRunner(QObject* parent, const KPluginMetaData& data)
     : KRunner::AbstractRunner(parent, data)
     , m_service(data.value(QStringLiteral("X-Sonic-Ipc-Service")))
     , m_hasUniqueResults(data.value(QStringLiteral("X-Plasma-Runner-Unique-Results"), false))
+    , m_debounceMs(std::max(0, data.value(QStringLiteral("X-Sonic-Runner-Debounce-Ms"), 0)))
 {
     if (m_service.isEmpty()) {
         sonicWarning() << "runner" << data.pluginId() << "names no X-Sonic-Ipc-Service";
@@ -61,6 +67,16 @@ void IpcRunner::match(KRunner::RunnerContext& context)
 {
     if (m_service.isEmpty()) {
         return;
+    }
+    // The next keystroke invalidates this context, so a query only reaches the service once typing pauses.
+    if (m_debounceMs > 0) {
+        const QDeadlineTimer deadline(m_debounceMs);
+        while (!deadline.hasExpired()) {
+            QThread::msleep(std::min<qint64>(50, std::max<qint64>(1, deadline.remainingTime())));
+            if (!context.isValid()) {
+                return;
+            }
+        }
     }
     m_matchWasCalled = true;
 

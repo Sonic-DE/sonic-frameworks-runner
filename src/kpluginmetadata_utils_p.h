@@ -54,6 +54,7 @@ inline KPluginMetaData parseMetaDataFromDesktopFile(const QString &fileName)
     copyIfExists(grp, root, "X-Plasma-DBusRunner-Service");
     copyIfExists(grp, root, "X-Plasma-DBusRunner-Path");
     copyIfExists(grp, root, "X-Sonic-Ipc-Service");
+    copyIfExists(grp, root, "X-Sonic-Runner-Debounce-Ms", 0);
     copyIfExists(grp, root, "X-Plasma-Runner-Unique-Results", false);
     copyIfExists(grp, root, "X-Plasma-Runner-Weak-Results", false);
     copyIfExists(grp, root, "X-Plasma-API");

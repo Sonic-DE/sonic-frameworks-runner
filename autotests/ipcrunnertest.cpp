@@ -10,6 +10,7 @@
 #include <Sonic/Ipc/Service>
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -24,6 +25,7 @@ private Q_SLOTS:
     void testMatch();
     void testActions();
     void testRun();
+    void testDebounce();
 
 private:
     QList<KRunner::QueryMatch> launchQuery(const QString& query);
@@ -59,6 +61,13 @@ void IpcRunnerTest::initTestCase()
         "[Desktop Entry]\nName=IPC runner test\nType=Service\nX-KDE-PluginInfo-Name=ipcrunnertest\nX-KDE-PluginInfo-EnabledByDefault=true\n"
         "X-Plasma-API=SonicIpc\nX-Sonic-Ipc-Service=org.sonicde.test.ipcrunner\nX-Plasma-Runner-Unique-Results=true\n");
     metadata.close();
+    QFile debounced(plugins + QStringLiteral("/ipcrunnertest-debounced.desktop"));
+    QVERIFY(debounced.open(QIODevice::WriteOnly));
+    debounced.write(
+        "[Desktop Entry]\nName=Debounced IPC runner test\nType=Service\nX-KDE-PluginInfo-Name=ipcrunnertest-debounced\n"
+        "X-KDE-PluginInfo-EnabledByDefault=true\nX-Plasma-API=SonicIpc\nX-Sonic-Ipc-Service=org.sonicde.test.ipcrunner\n"
+        "X-Sonic-Runner-Debounce-Ms=400\n");
+    debounced.close();
 
     m_manager = std::make_unique<KRunner::RunnerManager>();
     const auto runners = m_manager->runners();
@@ -121,6 +130,24 @@ void IpcRunnerTest::testRun()
     QFile runs(m_runsFile);
     QVERIFY(runs.open(QIODevice::ReadOnly));
     QCOMPARE(runs.readAll(), QByteArray("second|open-folder\n"));
+}
+
+void IpcRunnerTest::testDebounce()
+{
+    const QString queriesFile = m_runsFile + QStringLiteral(".queries");
+    QFile::remove(queriesFile);
+    m_manager->reset();
+    QElapsedTimer timer;
+    timer.start();
+    // Typed in quick succession: only the last query, after the pause, reaches the runner program.
+    m_manager->launchQuery(QStringLiteral("f"), QStringLiteral("ipcrunnertest-debounced"));
+    m_manager->launchQuery(QStringLiteral("fo"), QStringLiteral("ipcrunnertest-debounced"));
+    m_manager->launchQuery(QStringLiteral("foo"), QStringLiteral("ipcrunnertest-debounced"));
+    QTRY_COMPARE_WITH_TIMEOUT(m_manager->matches().size(), 2, 10000);
+    QVERIFY(timer.elapsed() >= 400);
+    QFile queries(queriesFile);
+    QVERIFY(queries.open(QIODevice::ReadOnly));
+    QCOMPARE(queries.readAll(), QByteArray("foo\n"));
 }
 
 QTEST_MAIN(IpcRunnerTest)
