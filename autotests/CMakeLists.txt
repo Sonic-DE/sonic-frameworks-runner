@@ -42,6 +42,9 @@ krunner_configure_test(dbusrunnertest testremoterunner DESKTOP_FILE "${CMAKE_CUR
 krunner_configure_test(runnermanagersinglerunnermodetest testremoterunner DESKTOP_FILE "${CMAKE_CURRENT_SOURCE_DIR}/plugins/dbusrunnertest.desktop")
 krunner_configure_test(runnermanagertest testremoterunner DESKTOP_FILE "${CMAKE_CURRENT_SOURCE_DIR}/plugins/dbusrunnertest.desktop")
 krunner_configure_test(threadingtest testremoterunner DESKTOP_FILE "${CMAKE_CURRENT_SOURCE_DIR}/plugins/dbusrunnertest.desktop")
+# They all register testremoterunner's D-Bus service, so they can't run in parallel.
+set_tests_properties(dbusrunnertest runnermanagersinglerunnermodetest runnermanagertest threadingtest
+    PROPERTIES RESOURCE_LOCK testremoterunner)
 
 add_executable(testipcrunner plugins/testipcrunner.cpp)
 target_link_libraries(testipcrunner KF6::Runner)
