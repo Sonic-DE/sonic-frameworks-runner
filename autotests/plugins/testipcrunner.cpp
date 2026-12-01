@@ -4,8 +4,8 @@
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
-// A runner program for IpcRunnerTest: answers "foo" with two results, records each run in a file
-// and quits on teardown.
+// A runner program for IpcRunnerTest: answers "foo" with two results, records each query and run in
+// a file and quits on teardown.
 
 #include <KRunner/IpcRunnerService>
 
@@ -23,6 +23,10 @@ public:
 
     QList<Match> match(const QString& query) override
     {
+        QFile queries(m_runsFile + QStringLiteral(".queries"));
+        if (queries.open(QIODevice::Append)) {
+            queries.write(query.toUtf8() + '\n');
+        }
         if (query != QLatin1String("foo")) {
             return {};
         }
