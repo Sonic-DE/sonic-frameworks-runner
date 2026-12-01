@@ -26,6 +26,7 @@
 
 #include "abstractrunner_p.h"
 #include "dbusrunner_p.h"
+#include "ipcrunner_p.h"
 #include "kpluginmetadata_utils_p.h"
 #include "krunner_debug.h"
 #include "querymatch.h"
@@ -181,6 +182,8 @@ public:
 
         const QString api = pluginMetaData.value(QStringLiteral("X-Plasma-API"));
         const bool isCppPlugin = api.isEmpty();
+        // IPC runners block in match() like C++ runners, so they get a thread of their own too.
+        const bool isIpcRunner = api == QLatin1String("SonicIpc");
 
         if (isCppPlugin) {
             if (auto res = KPluginFactory::instantiatePlugin<AbstractRunner>(pluginMetaData, q)) {
@@ -191,6 +194,8 @@ public:
             }
         } else if (api.startsWith(QLatin1String("DBus"))) {
             runner = new DBusRunner(q, pluginMetaData);
+        } else if (isIpcRunner) {
+            runner = new IpcRunner(q, pluginMetaData);
         } else {
             qCWarning(KRUNNER) << "Unknown X-Plasma-API requested for runner" << pluginMetaData.fileName();
             return nullptr;
@@ -203,7 +208,7 @@ public:
                     runnerMatchingResumed(ptr.get());
                 }
             });
-            if (isCppPlugin) {
+            if (isCppPlugin || isIpcRunner) {
                 auto thread = new QThread();
                 thread->setObjectName(pluginMetaData.pluginId());
                 thread->start();
@@ -505,8 +510,9 @@ QList<KPluginMetaData> RunnerManager::runnerMetaDataList()
         knownRunnerIds.insert(pluginMetaData.pluginId());
     }
 
-    const QStringList dBusPlugindirs =
-        QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("krunner/dbusplugins"), QStandardPaths::LocateDirectory);
+    // Runners in their own program: over D-Bus, and over Sonic IPC.
+    QStringList dBusPlugindirs = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("krunner/dbusplugins"), QStandardPaths::LocateDirectory);
+    dBusPlugindirs += QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("krunner/ipcplugins"), QStandardPaths::LocateDirectory);
     const QStringList dbusRunnerFiles = KFileUtils::findAllUniqueFiles(dBusPlugindirs, QStringList(QStringLiteral("*.desktop")));
     for (const QString &dbusRunnerFile : dbusRunnerFiles) {
         KPluginMetaData pluginMetaData = parseMetaDataFromDesktopFile(dbusRunnerFile);

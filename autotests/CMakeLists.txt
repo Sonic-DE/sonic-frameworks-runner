@@ -42,6 +42,16 @@ krunner_configure_test(dbusrunnertest testremoterunner DESKTOP_FILE "${CMAKE_CUR
 krunner_configure_test(runnermanagersinglerunnermodetest testremoterunner DESKTOP_FILE "${CMAKE_CURRENT_SOURCE_DIR}/plugins/dbusrunnertest.desktop")
 krunner_configure_test(runnermanagertest testremoterunner DESKTOP_FILE "${CMAKE_CURRENT_SOURCE_DIR}/plugins/dbusrunnertest.desktop")
 krunner_configure_test(threadingtest testremoterunner DESKTOP_FILE "${CMAKE_CURRENT_SOURCE_DIR}/plugins/dbusrunnertest.desktop")
+# They all register testremoterunner's D-Bus service, so they can't run in parallel.
+set_tests_properties(dbusrunnertest runnermanagersinglerunnermodetest runnermanagertest threadingtest
+    PROPERTIES RESOURCE_LOCK testremoterunner)
+
+add_executable(testipcrunner plugins/testipcrunner.cpp)
+target_link_libraries(testipcrunner KF6::Runner)
+
+ecm_add_test(ipcrunnertest.cpp TEST_NAME ipcrunnertest LINK_LIBRARIES Qt6::Gui Qt6::Test KF6::Runner Sonic::Ipc)
+target_compile_definitions(ipcrunnertest PRIVATE TEST_IPC_RUNNER="$<TARGET_FILE:testipcrunner>")
+add_dependencies(ipcrunnertest testipcrunner)
 
 find_package(Qt6 ${REQUIRED_QT_VERSION} OPTIONAL_COMPONENTS Widgets)
 if (TARGET Qt6::Widgets)

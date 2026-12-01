@@ -2,13 +2,17 @@
 
 Sonic Frameworks Runner powers SonicDE's search and launcher, finding apps, files, calculations and more as you type.
 
+## Unreleased
+
+- Search providers that run as their own program can now talk to the launcher through SonicDE's own fast communication, and start only when a search first needs them. Slower ones can wait until you stop typing, so they search once for what you meant instead of for every letter.
+
 ## 6.31.0 (2026-10-20)
 
-- Behind the scenes: version number updated for this release.
+No SonicDE-specific changes in this release; it brings the package up to date with upstream.
 
 ## 6.30.0 (2026-09-12)
 
-- Behind the scenes: version number updated for this release.
+No SonicDE-specific changes in this release; it brings the package up to date with upstream.
 
 ## 6.29.0 (2026-08-07)
 
